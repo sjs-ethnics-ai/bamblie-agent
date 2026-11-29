@@ -26,17 +26,17 @@ button{width:100%;margin-top:12px;padding:14px;border:0;border-radius:999px;font
 <button id="go">Open my dashboard</button>
 </div>
 <iframe id="f" style="display:none" title="Bamblie Agent dashboard" allow="clipboard-write"></iframe>
-<button id="reset">change link</button>
 <script>
 var K="bamblie_dash_link";
 function get(){try{return localStorage.getItem(K)||"";}catch(e){return "";}}
 function ok(u){return /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec\?dash=[A-Za-z0-9]+$/.test(u);}
-function show(u){document.getElementById("setup").style.display="none";var f=document.getElementById("f");f.style.display="block";f.src=u;document.getElementById("reset").style.display="block";}
+function show(u){document.getElementById("setup").style.display="none";document.body.insertAdjacentHTML("beforeend",'<p style="text-align:center;padding:40px">Opening your dashboard...</p>');location.replace(u);}
+if(/[?&]reset=1/.test(location.search)){try{localStorage.removeItem(K);}catch(e){}}
 var u=get();
 if(ok(u)){show(u);}else{document.getElementById("setup").style.display="block";}
 document.getElementById("go").onclick=function(){var v=document.getElementById("link").value.trim();
  if(!ok(v)){document.getElementById("err").textContent="That does not look right. It must start with https://script.google.com/macros/s/ and end with ?dash=...";return;}
  try{localStorage.setItem(K,v);}catch(e){}show(v);};
-document.getElementById("reset").onclick=function(){try{localStorage.removeItem(K);}catch(e){}location.reload();};
+
 if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){});}
 </script></body></html>
