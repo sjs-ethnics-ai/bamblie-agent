@@ -1,0 +1,60 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-v4-192.png"><base target="_top"><meta name="viewport" content="width=device-width, initial-scale=1"><style>
+body{font-family:"Trebuchet MS","Comic Sans MS",Arial,sans-serif;margin:0;background:linear-gradient(160deg,#fff4c2,#ffd9ec 55%,#d7f0ff);color:#2b2350}.wrap{max-width:520px;margin:0 auto;padding:12px}
+h1{font-size:24px;margin:8px 0;color:#7b2cbf}.card{background:#fff;border-radius:22px;padding:14px;margin:12px 0;border:4px solid #4cc9f0;box-shadow:0 5px 0 #7b2cbf}
+.row{display:flex;gap:10px}.thumb{width:96px;border-radius:8px;flex:none;background:#ddd}
+textarea{width:100%;box-sizing:border-box;font-size:14px;border:1px solid #bbb;border-radius:8px;padding:8px;min-height:90px}
+button,label.btn{display:block;width:100%;box-sizing:border-box;text-align:center;font-size:16px;font-weight:bold;color:#fff;background:#7b2cbf;border:0;border-radius:999px;padding:13px;margin-top:8px;box-shadow:0 3px 0 #0003}
+button.alt,label.alt{background:#2ec4b6}button.grey{background:#777}.ok{color:#2e9e5b;font-weight:bold}.small{font-size:13px;color:#555}
+input[type=file]{display:none}progress{width:100%}</style></head><body><div class="wrap" id="app"><h1>&#128029; Bamblie clips</h1><p>Loading...</p></div>
+<script src="shim.js"></script><script>var KEY=BAMBLIE.KEY;var CH=400000;
+function mk(tag,cls,text){var e=document.createElement(tag);if(cls){e.className=cls;}if(text!==undefined){e.textContent=text;}return e;}
+function home(){var a=document.getElementById("app");a.innerHTML="";a.appendChild(mk("h1","","🐝 Bamblie clips"));a.appendChild(mk("p","","Loading..."));
+ google.script.run.withSuccessHandler(function(r){a.innerHTML="";a.appendChild(mk("h1","","🐝 Bamblie clips"));
+  if(!r.ok){a.appendChild(mk("p","",r.error));return;}
+  if(!r.jobs.length){a.appendChild(mk("p","","No story is waiting for clips yet. The laptop prepares them when it is switched on."));return;}
+  r.jobs.forEach(function(j){var c=mk("div","card");c.appendChild(mk("b","",j.title));
+   c.appendChild(mk("p","small",j.clips+" of "+j.scenes+" clips uploaded"+(j.done?" - marked finished":"")));
+   var b=mk("button","","Open");b.onclick=function(){openJob(j.job_id);};c.appendChild(b);a.appendChild(c);});})
+ .withFailureHandler(function(){a.innerHTML="";a.appendChild(mk("p","","Could not load. Check your internet and reload."));}).appList(KEY);}
+function openJob(id){var a=document.getElementById("app");a.innerHTML="";a.appendChild(mk("p","","Loading..."));
+ google.script.run.withSuccessHandler(function(r){if(!r.ok){a.innerHTML="";a.appendChild(mk("p","",r.error));return;}draw(r.job);})
+ .withFailureHandler(function(){a.innerHTML="";a.appendChild(mk("p","","Could not load."));}).appJob(KEY,id);}
+function draw(j){var a=document.getElementById("app");a.innerHTML="";
+ var back=mk("button","grey","Back");back.onclick=home;a.appendChild(back);a.appendChild(mk("h1","",j.title));
+ a.appendChild(mk("p","small","Pictures: copy the picture prompt into any image app (attach the five family avatars if it lets you), then upload the picture for that scene. A scene without an uploaded picture is drawn by the agent. Clips: for each scene 1) tap Get picture, long-press it and save it. 2) In Flow choose Frames to Video, upload that picture, 9:16, 8 seconds. 3) Copy the prompt and paste it. 4) Download the clip and upload it here. Scenes without a clip use a gently animated picture."));
+ j.scenes.forEach(function(s){var c=mk("div","card"),row=mk("div","row"),img=mk("img","thumb");img.src=s.thumb;row.appendChild(img);
+  var side=mk("div");side.appendChild(mk("b","","Scene "+s.n));side.appendChild(mk("p","small",s.narration));
+  var st=mk("p","ok",s.clip?"Clip uploaded":"");side.appendChild(st);row.appendChild(side);c.appendChild(row);
+  if(s.pic_prompt){c.appendChild(mk("p","small","Picture prompt (for your image app):"));var pt=mk("textarea");pt.readOnly=true;pt.value=s.pic_prompt;c.appendChild(pt);
+   var pc=mk("button","grey","Copy picture prompt");pc.onclick=function(){pt.select();try{navigator.clipboard.writeText(pt.value);}catch(e){document.execCommand("copy");}pc.textContent="Copied";};c.appendChild(pc);
+   var pl2=mk("label","btn","Upload picture for scene "+s.n),pi=mk("input");pi.type="file";pi.accept="image/*";pi.id="p"+s.n;pl2.htmlFor=pi.id;var pst=mk("p","ok",s.pic?"Picture uploaded":""),ppg=mk("progress");ppg.value=0;ppg.max=1;ppg.style.display="none";
+   pi.onchange=function(){if(pi.files[0]){upload(j.job_id,s.n,pi.files[0],pst,ppg,"pic");}};c.appendChild(pl2);c.appendChild(pi);c.appendChild(pst);c.appendChild(ppg);}
+  c.appendChild(mk("p","small","Clip prompt (for Flow):"));var ta=mk("textarea");ta.readOnly=true;ta.value=s.prompt;c.appendChild(ta);
+  var cp=mk("button","grey","Copy prompt");cp.onclick=function(){ta.select();try{navigator.clipboard.writeText(ta.value);}catch(e){document.execCommand("copy");}cp.textContent="Copied";};c.appendChild(cp);
+  var holder=mk("div");var gp=mk("button","","Get picture");
+  gp.onclick=function(){gp.textContent="Loading...";google.script.run.withSuccessHandler(function(r){gp.textContent="Get picture";
+   if(!r.ok){alert(r.error);return;}holder.innerHTML="";holder.appendChild(mk("p","small","Long-press the picture and choose Save image."));
+   var im=mk("img");im.style.width="100%";im.style.borderRadius="8px";im.src=r.url;holder.appendChild(im);}).appPicture(KEY,j.job_id,s.n);};
+  c.appendChild(gp);c.appendChild(holder);
+  if(s.caption){c.appendChild(mk("p","small","Captions for this scene:"));var ct=mk("textarea");ct.readOnly=true;ct.value=s.caption;ct.style.minHeight="60px";c.appendChild(ct);}
+  var au=mk("button","grey","Play / get voice-over");var ah=mk("div");au.onclick=function(){au.textContent="Loading...";google.script.run.withSuccessHandler(function(r){au.textContent="Play / get voice-over";if(!r.ok){alert(r.error);return;}ah.innerHTML="";var pl=mk("audio");pl.controls=true;pl.src=r.url;pl.style.width="100%";ah.appendChild(pl);var dl=mk("a","small","Download voice-over (save as scene "+s.n+".wav)");dl.href=r.url;dl.download="scene_"+s.n+".wav";ah.appendChild(dl);}).appAudio(KEY,j.job_id,s.n);};c.appendChild(au);c.appendChild(ah);
+  var lab=mk("label","btn alt","Upload clip for scene "+s.n),inp=mk("input");inp.type="file";inp.accept="video/*";inp.id="f"+s.n;lab.htmlFor=inp.id;
+  var pg=mk("progress");pg.value=0;pg.max=1;pg.style.display="none";
+  inp.onchange=function(){if(inp.files[0]){upload(j.job_id,s.n,inp.files[0],st,pg);}};
+  c.appendChild(lab);c.appendChild(inp);c.appendChild(pg);a.appendChild(c);});
+ var d=mk("div","card");d.appendChild(mk("p","","When you have uploaded all the clips you want, tap below. The laptop will rebuild the video with them."));
+ var fin=mk("button","alt","I have finished - rebuild my video"),dm=mk("p","ok");
+ fin.onclick=function(){google.script.run.withSuccessHandler(function(r){dm.textContent=r.message||r.error;}).appDone(KEY,j.job_id);};
+ d.appendChild(fin);d.appendChild(dm);a.appendChild(d);}
+function upload(job,n,file,st,pg,kind){var ext=(file.name.split(".").pop()||(kind==="pic"?"jpg":"mp4")).toLowerCase();
+ if(file.size>(kind==="pic"?8:40)*1024*1024){st.textContent="Too large (limit "+(kind==="pic"?8:40)+" MB)";return;}
+ var count=Math.ceil(file.size/CH),i=0;pg.style.display="block";st.textContent="Uploading...";
+ function next(){if(i>=count){st.textContent="Finishing...";
+  google.script.run.withSuccessHandler(function(r){pg.style.display="none";st.textContent=r.ok?(kind==="pic"?"Picture uploaded":"Clip uploaded"):r.error;})
+  .withFailureHandler(function(){st.textContent="Failed. Please try again.";}).appFinish(KEY,job,n,ext,count,kind||"");return;}
+  var rd=new FileReader();rd.onload=function(){var b64=String(rd.result).split(",")[1];
+   google.script.run.withSuccessHandler(function(r){if(!r.ok){st.textContent=r.error;return;}i++;pg.value=i/count;next();})
+   .withFailureHandler(function(){st.textContent="Connection problem. Please try again.";}).appChunk(KEY,job,n,i,b64);};
+  rd.readAsDataURL(file.slice(i*CH,(i+1)*CH));}
+ next();}
+home();</script></body></html>

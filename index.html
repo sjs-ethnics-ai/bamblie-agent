@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bamblie Agent</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#13102b">
+<link rel="icon" href="icon-v4-192.png">
+<link rel="apple-touch-icon" href="icon-v4-192.png">
+<style>
+html,body{margin:0;height:100%;background:#13102b;color:#fff;font-family:system-ui,Segoe UI,Roboto,Arial,sans-serif}
+#f{position:fixed;inset:0;width:100%;height:100%;border:0;background:#f3f4fa}
+#setup{max-width:460px;margin:0 auto;padding:28px 20px}
+img.logo{width:120px;height:120px;border-radius:50%;display:block;margin:10px auto}
+h1{text-align:center;font-size:24px;margin:8px 0 4px}p{color:#c9c6e6;line-height:1.5}
+textarea{width:100%;box-sizing:border-box;min-height:110px;border-radius:12px;border:1px solid #4b4580;background:#1d1940;color:#fff;padding:12px;font-size:15px}
+button{width:100%;margin-top:12px;padding:14px;border:0;border-radius:999px;font-size:17px;font-weight:700;color:#fff;background:linear-gradient(90deg,#7c3aed,#2563eb)}
+#err{color:#fca5a5;min-height:20px;margin-top:8px}
+#reset{position:fixed;right:6px;bottom:6px;font-size:11px;color:#8884b8;background:none;border:0;width:auto;padding:6px;margin:0;display:none}
+</style></head><body>
+<div id="setup" style="display:none">
+<img class="logo" src="icon-v4-192.png" alt="">
+<h1>Bamblie Agent</h1>
+<p>First time only: paste your private dashboard link below. It stays on this phone and is never sent anywhere else.</p>
+<textarea id="link" placeholder="https://script.google.com/macros/s/.../exec?dash=..."></textarea>
+<div id="err"></div>
+<button id="go">Open my dashboard</button>
+</div>
+<iframe id="f" style="display:none" title="Bamblie Agent dashboard" allow="clipboard-write"></iframe>
+<script>
+var K="bamblie_dash_link";
+function get(){try{return localStorage.getItem(K)||"";}catch(e){return "";}}
+function ok(u){return /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec\?dash=[A-Za-z0-9]+$/.test(u);}
+function show(u){document.getElementById("setup").style.display="none";document.body.insertAdjacentHTML("beforeend",'<p style="text-align:center;padding:40px">Opening your dashboard...</p>');location.replace("dash.html");}
+if(/[?&]reset=1/.test(location.search)){try{localStorage.removeItem(K);}catch(e){}}
+var u=get();
+if(ok(u)){show(u);}else{document.getElementById("setup").style.display="block";}
+document.getElementById("go").onclick=function(){var v=document.getElementById("link").value.trim();
+ if(!ok(v)){document.getElementById("err").textContent="That does not look right. It must start with https://script.google.com/macros/s/ and end with ?dash=...";return;}
+ try{localStorage.setItem(K,v);}catch(e){}show(v);};
+
+if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){});}
+</script></body></html>

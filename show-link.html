@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<body style="font-family:sans-serif;padding:20px">
+<h3>Your dashboard link</h3>
+<textarea id="t" rows="6" style="width:100%;font-size:14px"></textarea>
+<p><button id="b" style="font-size:18px;padding:10px 18px">Copy link</button></p>
+<p id="m"></p>
+<script>
+var v="";try{v=localStorage.getItem("bamblie_dash_link")||""}catch(e){}
+document.getElementById("t").value=v||"No link saved on this page.";
+document.getElementById("b").onclick=function(){var t=document.getElementById("t");t.select();
+try{navigator.clipboard.writeText(t.value)}catch(e){document.execCommand("copy")}
+document.getElementById("m").textContent="Copied. Now paste it in the new app."};
+</script></body>
