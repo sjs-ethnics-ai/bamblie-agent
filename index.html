@@ -30,7 +30,7 @@ button{width:100%;margin-top:12px;padding:14px;border:0;border-radius:999px;font
 var K="bamblie_dash_link";
 function get(){try{return localStorage.getItem(K)||"";}catch(e){return "";}}
 function ok(u){return /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec\?dash=[A-Za-z0-9]+$/.test(u);}
-function show(u){document.getElementById("setup").style.display="none";document.body.insertAdjacentHTML("beforeend",'<p style="text-align:center;padding:40px">Opening your dashboard...</p>');location.replace(u);}
+function show(u){document.getElementById("setup").style.display="none";document.body.insertAdjacentHTML("beforeend",'<p style="text-align:center;padding:40px">Opening your dashboard...</p>');location.replace("dash.html");}
 if(/[?&]reset=1/.test(location.search)){try{localStorage.removeItem(K);}catch(e){}}
 var u=get();
 if(ok(u)){show(u);}else{document.getElementById("setup").style.display="block";}
